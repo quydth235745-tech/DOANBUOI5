@@ -56,8 +56,8 @@
             label7 = new Label();
             label5 = new Label();
             dataGridView = new DataGridView();
-            SanPhamID = new DataGridViewTextBoxColumn();
-            TenGoiHosting = new DataGridViewTextBoxColumn();
+            STT = new DataGridViewTextBoxColumn();
+            TenGoi = new DataGridViewTextBoxColumn();
             TenMien = new DataGridViewTextBoxColumn();
             SoNam = new DataGridViewTextBoxColumn();
             DonGia = new DataGridViewTextBoxColumn();
@@ -366,7 +366,7 @@
             dataGridView.AllowUserToDeleteRows = false;
             dataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView.Columns.AddRange(new DataGridViewColumn[] { SanPhamID, TenGoiHosting, TenMien, SoNam, DonGia, SoLuong, ThanhTien });
+            dataGridView.Columns.AddRange(new DataGridViewColumn[] { STT, TenGoi, TenMien, SoNam, DonGia, SoLuong, ThanhTien });
             dataGridView.Dock = DockStyle.Top;
             dataGridView.Location = new Point(0, 373);
             dataGridView.MultiSelect = false;
@@ -376,21 +376,26 @@
             dataGridView.Size = new Size(1443, 466);
             dataGridView.TabIndex = 25;
             // 
-            // SanPhamID
+            // STT
             // 
-            SanPhamID.HeaderText = "ID";
-            SanPhamID.MinimumWidth = 6;
-            SanPhamID.Name = "SanPhamID";
+            STT.DataPropertyName = "ID";
+            STT.FillWeight = 37.4331551F;
+            STT.HeaderText = "ID";
+            STT.MinimumWidth = 6;
+            STT.Name = "STT";
             // 
-            // TenGoiHosting
+            // TenGoi
             // 
-            TenGoiHosting.DataPropertyName = "TenGoiHosting";
-            TenGoiHosting.HeaderText = "Tên Gói Hosting";
-            TenGoiHosting.MinimumWidth = 6;
-            TenGoiHosting.Name = "TenGoiHosting";
+            TenGoi.DataPropertyName = "TenGoi";
+            TenGoi.FillWeight = 110.4278F;
+            TenGoi.HeaderText = "Tên Gói Hosting";
+            TenGoi.MinimumWidth = 6;
+            TenGoi.Name = "TenGoi";
             // 
             // TenMien
             // 
+            TenMien.DataPropertyName = "TenMien";
+            TenMien.FillWeight = 110.4278F;
             TenMien.HeaderText = "Tên Miền";
             TenMien.MinimumWidth = 6;
             TenMien.Name = "TenMien";
@@ -398,6 +403,7 @@
             // SoNam
             // 
             SoNam.DataPropertyName = "SoNam";
+            SoNam.FillWeight = 110.4278F;
             SoNam.HeaderText = "Số năm";
             SoNam.MinimumWidth = 6;
             SoNam.Name = "SoNam";
@@ -405,6 +411,7 @@
             // DonGia
             // 
             DonGia.DataPropertyName = "DonGia";
+            DonGia.FillWeight = 110.4278F;
             DonGia.HeaderText = "Đơn giá";
             DonGia.MinimumWidth = 6;
             DonGia.Name = "DonGia";
@@ -412,6 +419,7 @@
             // SoLuong
             // 
             SoLuong.DataPropertyName = "SoLuong";
+            SoLuong.FillWeight = 110.4278F;
             SoLuong.HeaderText = "Số lượng";
             SoLuong.MinimumWidth = 6;
             SoLuong.Name = "SoLuong";
@@ -419,6 +427,7 @@
             // ThanhTien
             // 
             ThanhTien.DataPropertyName = "ThanhTien";
+            ThanhTien.FillWeight = 110.4278F;
             ThanhTien.HeaderText = "Thành tiền";
             ThanhTien.MinimumWidth = 6;
             ThanhTien.Name = "ThanhTien";
@@ -481,8 +490,8 @@
         private Label label9;
         private NumericUpDown numSoNam;
         private Label label8;
-        private DataGridViewTextBoxColumn SanPhamID;
-        private DataGridViewTextBoxColumn TenGoiHosting;
+        private DataGridViewTextBoxColumn STT;
+        private DataGridViewTextBoxColumn TenGoi;
         private DataGridViewTextBoxColumn TenMien;
         private DataGridViewTextBoxColumn SoNam;
         private DataGridViewTextBoxColumn DonGia;

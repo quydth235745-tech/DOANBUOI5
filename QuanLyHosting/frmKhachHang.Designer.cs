@@ -30,6 +30,10 @@
         {
             groupBox1 = new GroupBox();
             dataGridView = new DataGridView();
+            colID = new DataGridViewTextBoxColumn();
+            HovaTen = new DataGridViewTextBoxColumn();
+            DienThoai = new DataGridViewTextBoxColumn();
+            Email = new DataGridViewTextBoxColumn();
             label1 = new Label();
             txtEmail = new TextBox();
             btnTimKiem = new Button();
@@ -46,10 +50,6 @@
             label7 = new Label();
             label5 = new Label();
             groupBox3 = new GroupBox();
-            colID = new DataGridViewTextBoxColumn();
-            HovaTen = new DataGridViewTextBoxColumn();
-            DienThoai = new DataGridViewTextBoxColumn();
-            Email = new DataGridViewTextBoxColumn();
             groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridView).BeginInit();
             groupBox3.SuspendLayout();
@@ -82,6 +82,42 @@
             dataGridView.RowHeadersWidth = 51;
             dataGridView.Size = new Size(1510, 760);
             dataGridView.TabIndex = 0;
+            // 
+            // colID
+            // 
+            colID.DataPropertyName = "ID";
+            colID.FillWeight = 33.7498932F;
+            colID.HeaderText = "ID";
+            colID.MinimumWidth = 6;
+            colID.Name = "colID";
+            colID.ReadOnly = true;
+            // 
+            // HovaTen
+            // 
+            HovaTen.DataPropertyName = "HovaTen";
+            HovaTen.FillWeight = 133.171967F;
+            HovaTen.HeaderText = "Họ và Tên";
+            HovaTen.MinimumWidth = 6;
+            HovaTen.Name = "HovaTen";
+            HovaTen.ReadOnly = true;
+            // 
+            // DienThoai
+            // 
+            DienThoai.DataPropertyName = "DienThoai";
+            DienThoai.FillWeight = 133.171967F;
+            DienThoai.HeaderText = "Điện Thoại";
+            DienThoai.MinimumWidth = 6;
+            DienThoai.Name = "DienThoai";
+            DienThoai.ReadOnly = true;
+            // 
+            // Email
+            // 
+            Email.DataPropertyName = "Email";
+            Email.FillWeight = 120.654846F;
+            Email.HeaderText = "Email";
+            Email.MinimumWidth = 6;
+            Email.Name = "Email";
+            Email.ReadOnly = true;
             // 
             // label1
             // 
@@ -123,6 +159,7 @@
             btnXuat.TabIndex = 24;
             btnXuat.Text = "Xuất...";
             btnXuat.UseVisualStyleBackColor = false;
+            btnXuat.Click += btnXuat_Click;
             // 
             // btnNhap
             // 
@@ -134,6 +171,7 @@
             btnNhap.TabIndex = 23;
             btnNhap.Text = "Nhập...";
             btnNhap.UseVisualStyleBackColor = false;
+            btnNhap.Click += btnNhap_Click;
             // 
             // btnThoat
             // 
@@ -269,42 +307,6 @@
             groupBox3.TabIndex = 14;
             groupBox3.TabStop = false;
             groupBox3.Text = "Thông tin khách hàng";
-            // 
-            // colID
-            // 
-            colID.DataPropertyName = "ID";
-            colID.FillWeight = 33.7498932F;
-            colID.HeaderText = "ID";
-            colID.MinimumWidth = 6;
-            colID.Name = "colID";
-            colID.ReadOnly = true;
-            // 
-            // HovaTen
-            // 
-            HovaTen.DataPropertyName = "HovaTen";
-            HovaTen.FillWeight = 133.171967F;
-            HovaTen.HeaderText = "Họ và Tên";
-            HovaTen.MinimumWidth = 6;
-            HovaTen.Name = "HovaTen";
-            HovaTen.ReadOnly = true;
-            // 
-            // DienThoai
-            // 
-            DienThoai.DataPropertyName = "DienThoai";
-            DienThoai.FillWeight = 133.171967F;
-            DienThoai.HeaderText = "Điện Thoại";
-            DienThoai.MinimumWidth = 6;
-            DienThoai.Name = "DienThoai";
-            DienThoai.ReadOnly = true;
-            // 
-            // Email
-            // 
-            Email.DataPropertyName = "Email";
-            Email.FillWeight = 120.654846F;
-            Email.HeaderText = "Email";
-            Email.MinimumWidth = 6;
-            Email.Name = "Email";
-            Email.ReadOnly = true;
             // 
             // frmKhachHang
             // 

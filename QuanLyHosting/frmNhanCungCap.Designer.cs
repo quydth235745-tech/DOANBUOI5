@@ -41,8 +41,8 @@
             btnThoat = new Button();
             groupBox2 = new GroupBox();
             dataGridView = new DataGridView();
-            ID = new DataGridViewTextBoxColumn();
-            Tennhacungcap = new DataGridViewTextBoxColumn();
+            STT = new DataGridViewTextBoxColumn();
+            Ten_NCC = new DataGridViewTextBoxColumn();
             groupBox1.SuspendLayout();
             groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridView).BeginInit();
@@ -195,35 +195,31 @@
             dataGridView.AllowUserToDeleteRows = false;
             dataGridView.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dataGridView.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            dataGridView.Columns.AddRange(new DataGridViewColumn[] { ID, Tennhacungcap });
+            dataGridView.Columns.AddRange(new DataGridViewColumn[] { STT, Ten_NCC });
             dataGridView.Dock = DockStyle.Fill;
             dataGridView.Location = new Point(3, 23);
             dataGridView.MultiSelect = false;
             dataGridView.Name = "dataGridView";
-            dataGridView.ReadOnly = true;
             dataGridView.RowHeadersVisible = false;
             dataGridView.RowHeadersWidth = 51;
             dataGridView.Size = new Size(1595, 646);
             dataGridView.TabIndex = 0;
             // 
-            // ID
+            // STT
             // 
-            ID.DataPropertyName = "ID";
-            ID.FillWeight = 52.1283722F;
-            ID.HeaderText = "ID";
-            ID.MinimumWidth = 6;
-            ID.Name = "ID";
-            ID.ReadOnly = true;
+            STT.DataPropertyName = "ID";
+            STT.FillWeight = 10.6951876F;
+            STT.HeaderText = "ID";
+            STT.MinimumWidth = 6;
+            STT.Name = "STT";
             // 
-            // Tennhacungcap
+            // Ten_NCC
             // 
-            Tennhacungcap.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            Tennhacungcap.DataPropertyName = "Tennhacungcap";
-            Tennhacungcap.FillWeight = 272.805145F;
-            Tennhacungcap.HeaderText = "Tên nhà cung cấp";
-            Tennhacungcap.MinimumWidth = 6;
-            Tennhacungcap.Name = "Tennhacungcap";
-            Tennhacungcap.ReadOnly = true;
+            Ten_NCC.DataPropertyName = "Ten_NCC";
+            Ten_NCC.FillWeight = 189.30481F;
+            Ten_NCC.HeaderText = "Tên Nhà Cung Cấp";
+            Ten_NCC.MinimumWidth = 6;
+            Ten_NCC.Name = "Ten_NCC";
             // 
             // frmNhanCungCap
             // 
@@ -257,7 +253,7 @@
         private Button btnThoat;
         private GroupBox groupBox2;
         private DataGridView dataGridView;
-        private DataGridViewTextBoxColumn ID;
-        private DataGridViewTextBoxColumn Tennhacungcap;
+        private DataGridViewTextBoxColumn STT;
+        private DataGridViewTextBoxColumn Ten_NCC;
     }
 }

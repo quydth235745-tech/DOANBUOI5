@@ -1,14 +1,15 @@
-﻿using QuanLyHosting.Data;
+﻿using BCrypt.Net; // Thêm using cho BCrypt
+using ClosedXML.Excel;
+using QuanLyHosting.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
-using System.Text.RegularExpressions;
-using BCrypt.Net; // Thêm using cho BCrypt
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
 
 
 namespace QuanLyHosting
@@ -29,7 +30,8 @@ namespace QuanLyHosting
 
             // BƯỚC QUAN TRỌNG: Dùng Select để chỉ lấy những gì cần hiện lên màn hình
             var dsHienThi = context.NhanVien
-                .Select(x => new {
+                .Select(x => new
+                {
                     x.ID,
                     HoVaTen = x.HoVaTen,
                     DienThoai = x.DienThoai,
@@ -90,7 +92,8 @@ namespace QuanLyHosting
             // Tạo context mới để đảm bảo dữ liệu luôn mới nhất
             using (var db = new QLHTDbContext())
             {
-                var ds = db.NhanVien.Select(x => new {
+                var ds = db.NhanVien.Select(x => new
+                {
                     Mã = x.ID,
                     Họ_Tên = x.HoVaTen,
                     SĐT = x.DienThoai,
@@ -213,7 +216,7 @@ namespace QuanLyHosting
 
         private void btnHuyBo_Click(object sender, EventArgs e)
         {
-           frmNhanVien_Load(sender, e);
+            frmNhanVien_Load(sender, e);
         }
 
         private void btnThoat_Click(object sender, EventArgs e)
@@ -224,7 +227,7 @@ namespace QuanLyHosting
 
         private void dgvNhanVien_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            
+
         }
         bool KiemTraDuLieu()
         {
@@ -285,7 +288,104 @@ namespace QuanLyHosting
 
         }
 
+        private void btnNhap_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (OpenFileDialog ofd = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        using (var wb = new XLWorkbook(ofd.FileName))
+                        {
+                            var rows = wb.Worksheet(1).RangeUsed().RowsUsed().Skip(1);
+                            int count = 0;
 
+                            foreach (var row in rows)
+                            {
+                                try
+                                {
+                                    if (row.Cell(2).IsEmpty()) continue;
 
+                                    string hoTen = row.Cell(2).GetValue<string>()?.Trim();
+                                    string sdt = row.Cell(3).GetValue<string>()?.Trim();
+                                    string diaChi = row.Cell(4).GetValue<string>()?.Trim();
+                                    string email = row.Cell(5).GetValue<string>()?.Trim();
+                                    string tenDN = row.Cell(5).GetValue<string>()?.Trim();
+                                    string quyenChu = row.Cell(6).GetValue<string>()?.Trim();
+
+                                    // Kiểm tra trùng Tên đăng nhập
+                                    if (!context.NhanVien.Any(x => x.TenDangNhap == tenDN))
+                                    {
+                                        NhanVien nv = new NhanVien
+                                        {
+                                            HoVaTen = hoTen,
+                                            DienThoai = sdt,
+                                            DiaChi = diaChi,
+                                            TenDangNhap = tenDN,
+                                            Email = "", // Không có trong Excel thì để trống
+                                            MatKhau = BCrypt.Net.BCrypt.HashPassword("123"), // Mật khẩu mặc định
+                                            QuyenHan = (quyenChu == "Quản trị") ? 1 : 0
+                                        };
+                                        context.NhanVien.Add(nv);
+                                        count++;
+                                    }
+                                }
+                                catch { continue; }
+                            }
+                            context.SaveChanges();
+                            MessageBox.Show($"Đã nhập thành công {count} nhân viên!");
+                            frmNhanVien_Load(sender, e);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { MessageBox.Show("Lỗi nhập file: " + ex.Message); }
+        }
+
+        private void btnXuat_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (sfd.ShowDialog() == DialogResult.OK)
+                    {
+                        DataTable table = new DataTable();
+                        // Thiết kế 6 cột chuẩn bài
+                        table.Columns.Add("ID", typeof(int));
+                        table.Columns.Add("Họ Tên", typeof(string));
+                        table.Columns.Add("Điện thoại", typeof(string));
+                        table.Columns.Add("Địa chỉ", typeof(string));
+                        table.Columns.Add("Tên đăng nhập", typeof(string));
+                        table.Columns.Add("Email", typeof(string));
+                        table.Columns.Add("Quyền hạn", typeof(string));
+
+                        var ds = context.NhanVien.ToList();
+                        foreach (var nv in ds)
+                        {
+                            // Chuyển số 1/0 thành chữ cho người ta dễ đọc
+                            string quyen = nv.QuyenHan == 1 ? "Quản trị" : "Nhân viên";
+
+                            // CHỖ NÀY QUAN TRỌNG: Chỉ add đúng 6 giá trị tương ứng 6 cột trên
+                            table.Rows.Add(nv.ID, nv.HoVaTen, nv.DienThoai, nv.DiaChi, nv.TenDangNhap, quyen);
+                        }
+
+                        using (var wb = new XLWorkbook())
+                        {
+                            wb.Worksheets.Add(table, "NhanVien").Columns().AdjustToContents();
+                            wb.SaveAs(sfd.FileName);
+                        }
+                        MessageBox.Show("Xuất danh sách nhân viên thành công rồi nhé ní!");
+                    }
+                }
+            }
+            catch (Exception ex) { MessageBox.Show("Lỗi xuất file: " + ex.Message); }
+        }
+
+        private void dataGridView_CellContentClick(object sender, DataGridViewCellEventArgs e)
+        {
+
+        }
     }
 }

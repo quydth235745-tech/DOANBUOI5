@@ -6,7 +6,7 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
-
+using ClosedXML.Excel; // Thêm thư viện ClosedXML để xuất Excel
 namespace QuanLyHosting
 {
     public partial class frmNhanCungCap : Form
@@ -41,6 +41,7 @@ namespace QuanLyHosting
         {
             // 1. Tắt các chức năng nhập liệu khi mới mở Form (chưa nhấn Thêm/Sửa)
             BatTatChucNang(false);
+            dataGridView.AutoGenerateColumns = false;
 
             try
             {
@@ -161,12 +162,80 @@ namespace QuanLyHosting
 
         private void btnNhap_Click(object sender, EventArgs e)
         {
+            try
+            {
+                using (OpenFileDialog openFileDialog = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (openFileDialog.ShowDialog() == DialogResult.OK)
+                    {
+                        using (var wb = new ClosedXML.Excel.XLWorkbook(openFileDialog.FileName))
+                        {
+                            var sheet = wb.Worksheet(1);
+                            var rows = sheet.RangeUsed().RowsUsed().Skip(1); // Bỏ qua dòng tiêu đề
 
+                            foreach (var row in rows)
+                            {
+                                // Lấy tên từ cột số 2 trong file Excel
+                                string tenNCC = row.Cell(2).Value.ToString().Trim();
+
+                                if (!string.IsNullOrEmpty(tenNCC))
+                                {
+                                    // Kiểm tra nếu chưa có tên này trong DB thì mới thêm
+                                    if (!context.NhaCungCap.Any(x => x.TenNhaCungCap == tenNCC))
+                                    {
+                                        context.NhaCungCap.Add(new NhaCungCap { TenNhaCungCap = tenNCC });
+                                    }
+                                }
+                            }
+                            context.SaveChanges();
+                            MessageBox.Show("Đã nhập dữ liệu Nhà cung cấp thành công!", "Thông báo");
+
+                            // Gọi lại hàm Load để cập nhật Grid ngay lập tức
+                            frmNhanCungCap_Load(sender, e);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi nhập file: " + ex.Message);
+            }
         }
 
         private void btnXuat_Click(object sender, EventArgs e)
         {
+            try
+            {
+                using (SaveFileDialog saveFileDialog = new SaveFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                    {
+                        DataTable table = new DataTable();
+                        // Khai báo các cột khớp với bảng Nhà Cung Cấp của ní
+                        table.Columns.Add("ID", typeof(int));
+                        table.Columns.Add("TenNhaCungCap", typeof(string));
 
+                        // Lấy dữ liệu từ database (nhớ đổi context cho đúng tên ní đặt)
+                        var dsNhaCC = context.NhaCungCap.ToList();
+                        foreach (var item in dsNhaCC)
+                        {
+                            table.Rows.Add(item.ID, item.TenNhaCungCap);
+                        }
+
+                        using (var wb = new ClosedXML.Excel.XLWorkbook())
+                        {
+                            var sheet = wb.Worksheets.Add(table, "NhaCungCap");
+                            sheet.Columns().AdjustToContents();
+                            wb.SaveAs(saveFileDialog.FileName);
+                        }
+                        MessageBox.Show("Xuất danh sách Nhà cung cấp thành công!", "Thông báo");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi xuất file: " + ex.Message);
+            }
         }
     }
 }

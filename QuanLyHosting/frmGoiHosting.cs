@@ -1,13 +1,14 @@
-﻿using QuanLyHosting.Data;
+﻿using ClosedXML.Excel;
+using QuanLyHosting.Data;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
 using System.IO;
 using System.Linq;
+using System.Text;
+using System.Windows.Forms;
 
 namespace QuanLyHosting
 {
@@ -272,6 +273,132 @@ namespace QuanLyHosting
         private void dataGridView_DataError(object sender, DataGridViewDataErrorEventArgs e)
         {
             e.ThrowException = false;
+        }
+
+        private void btnXuat_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (sfd.ShowDialog() == DialogResult.OK)
+                    {
+                        DataTable table = new DataTable();
+                        // Thiết kế các cột cho file Excel
+                        table.Columns.Add("ID", typeof(int));
+                        table.Columns.Add("Tên Gói", typeof(string));
+                        table.Columns.Add("Dung Lượng (MB)", typeof(int));
+                        table.Columns.Add("Đơn Giá", typeof(decimal));
+                        table.Columns.Add("Loại Hosting", typeof(string));
+                        table.Columns.Add("Nhà Cung Cấp", typeof(string));
+
+                        // Lấy dữ liệu kèm theo Tên của bảng liên quan (Dùng Include)
+                        var dsGoi = context.GoiHosting.Select(r => new {
+                            r.ID,
+                            r.TenGoi,
+                            r.DungLuong,
+                            r.DonGia,
+                            TenLoai = r.LoaiHosting.TenLoai,
+                            TenNCC = r.NhaCungCap.TenNhaCungCap
+                        }).ToList();
+
+                        foreach (var item in dsGoi)
+                        {
+                            table.Rows.Add(item.ID, item.TenGoi, item.DungLuong, item.DonGia, item.TenLoai, item.TenNCC);
+                        }
+
+                        using (var wb = new XLWorkbook())
+                        {
+                            var sheet = wb.Worksheets.Add(table, "GoiHosting");
+                            sheet.Columns().AdjustToContents();
+                            wb.SaveAs(sfd.FileName);
+                        }
+                        MessageBox.Show("Xuất danh sách Gói Hosting thành công!");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi xuất file: " + ex.Message);
+            }
+        }
+
+        private void btnNhap_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (OpenFileDialog ofd = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        using (var wb = new ClosedXML.Excel.XLWorkbook(ofd.FileName))
+                        {
+                            var sheet = wb.Worksheet(1);
+                            var rows = sheet.RangeUsed().RowsUsed().Skip(1);
+
+                            int soDongThanhCong = 0;
+
+                            foreach (var row in rows)
+                            {
+                                try
+                                {
+                                    // 1. Kiểm tra dòng trống - Nếu cột 2 (Tên gói) trống thì bỏ qua
+                                    if (row.Cell(2).IsEmpty()) continue;
+
+                                    // 2. Lấy dữ liệu kiểu "Phòng thủ" - Dùng ToString() an toàn
+                                    string tenGoi = row.Cell(2).GetValue<string>()?.Trim() ?? "";
+
+                                    // Lấy số an toàn: Nếu lỗi thì ra 0 chứ không sập
+                                    int dungLuong = 0;
+                                    if (!row.Cell(3).IsEmpty())
+                                        int.TryParse(row.Cell(3).Value.ToString(), out dungLuong);
+
+                                    decimal donGia = 0;
+                                    if (!row.Cell(4).IsEmpty())
+                                        decimal.TryParse(row.Cell(5).Value.ToString(), out donGia);
+
+                                    // Lấy Tên Loại và Tên NCC - Chống lỗi Null khi Trim
+                                    string tenLoai = row.Cell(5).GetValue<string>()?.Trim() ?? "";
+                                    string tenNCC = row.Cell(6).GetValue<string>()?.Trim() ?? "";
+
+                                    // 3. Tìm ID từ CSDL
+                                    var loaiObj = context.LoaiHosting.FirstOrDefault(x => x.TenLoai == tenLoai);
+                                    var nccObj = context.NhaCungCap.FirstOrDefault(x => x.TenNhaCungCap == tenNCC);
+
+                                    // 4. Kiểm tra điều kiện ngặt nghèo trước khi lưu
+                                    if (loaiObj != null && nccObj != null && !string.IsNullOrEmpty(tenGoi))
+                                    {
+                                        // Chống trùng tên gói
+                                        if (!context.GoiHosting.Any(x => x.TenGoi == tenGoi))
+                                        {
+                                            context.GoiHosting.Add(new GoiHosting
+                                            {
+                                                TenGoi = tenGoi,
+                                                DungLuong = dungLuong,
+                                                DonGia = donGia,
+                                                LoaiHostingID = loaiObj.ID,
+                                                NhaCungCapID = nccObj.ID,
+                                                HinhAnh = "", // Mặc định trống
+                                                MoTa = ""
+                                            });
+                                            soDongThanhCong++;
+                                        }
+                                    }
+                                }
+                                catch { continue; } // Dòng nào lỗi thì kệ nó, chạy tiếp dòng sau
+                            }
+
+                            context.SaveChanges(); // Lưu tất cả xuống SQL
+                            MessageBox.Show($"Đã nhập thành công {soDongThanhCong} gói mới!", "Thông báo");
+                            frmGoiHosting_Load(sender, e);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi nghiêm trọng: " + ex.Message);
+            }
         }
     }
 }

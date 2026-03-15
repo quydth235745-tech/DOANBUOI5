@@ -16,6 +16,7 @@ namespace QuanLyHosting.Data
         public string HoVaTen { get; set; }
 
         public string DienThoai { get; set; }
+        public string Email { get; set; }
 
         public string DiaChi { get; set; }
 

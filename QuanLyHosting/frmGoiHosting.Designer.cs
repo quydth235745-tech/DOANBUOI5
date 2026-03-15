@@ -61,9 +61,9 @@
             btnThem = new Button();
             label1 = new Label();
             groupBox1 = new GroupBox();
+            txtBangThong = new TextBox();
             label7 = new Label();
             btnLuu = new Button();
-            txtBangThong = new TextBox();
             groupBox2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dataGridView).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picHinhAnh).BeginInit();
@@ -307,6 +307,7 @@
             btnXuat.TabIndex = 10;
             btnXuat.Text = "Xuất...";
             btnXuat.UseVisualStyleBackColor = false;
+            btnXuat.Click += btnXuat_Click;
             // 
             // btnNhap
             // 
@@ -318,6 +319,7 @@
             btnNhap.TabIndex = 9;
             btnNhap.Text = "Nhập...";
             btnNhap.UseVisualStyleBackColor = false;
+            btnNhap.Click += btnNhap_Click;
             // 
             // btnTimKiem
             // 
@@ -437,6 +439,15 @@
             groupBox1.TabStop = false;
             groupBox1.Text = "Thông tin gói hosting";
             // 
+            // txtBangThong
+            // 
+            txtBangThong.Font = new Font("Times New Roman", 12F);
+            txtBangThong.Location = new Point(697, 86);
+            txtBangThong.Multiline = true;
+            txtBangThong.Name = "txtBangThong";
+            txtBangThong.Size = new Size(245, 34);
+            txtBangThong.TabIndex = 33;
+            // 
             // label7
             // 
             label7.AutoSize = true;
@@ -459,15 +470,6 @@
             btnLuu.Text = "Lưu";
             btnLuu.UseVisualStyleBackColor = false;
             btnLuu.Click += btnLuu_Click_1;
-            // 
-            // txtBangThong
-            // 
-            txtBangThong.Font = new Font("Times New Roman", 12F);
-            txtBangThong.Location = new Point(697, 86);
-            txtBangThong.Multiline = true;
-            txtBangThong.Name = "txtBangThong";
-            txtBangThong.Size = new Size(245, 34);
-            txtBangThong.TabIndex = 33;
             // 
             // frmGoiHosting
             // 

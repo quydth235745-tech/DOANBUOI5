@@ -238,6 +238,10 @@ namespace QuanLyHosting.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("HoVaTen")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

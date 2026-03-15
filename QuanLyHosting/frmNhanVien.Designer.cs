@@ -211,6 +211,7 @@
             btnXuat.TabIndex = 24;
             btnXuat.Text = "Xuất...";
             btnXuat.UseVisualStyleBackColor = false;
+            btnXuat.Click += btnXuat_Click;
             // 
             // btnNhap
             // 
@@ -222,6 +223,7 @@
             btnNhap.TabIndex = 23;
             btnNhap.Text = "Nhập...";
             btnNhap.UseVisualStyleBackColor = false;
+            btnNhap.Click += btnNhap_Click;
             // 
             // txtMatKhau
             // 
@@ -365,6 +367,7 @@
             dataGridView.RowHeadersWidth = 51;
             dataGridView.Size = new Size(1510, 740);
             dataGridView.TabIndex = 0;
+            dataGridView.CellContentClick += dataGridView_CellContentClick;
             // 
             // ID
             // 

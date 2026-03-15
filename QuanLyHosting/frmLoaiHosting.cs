@@ -6,6 +6,7 @@ using System.Data;
 using System.Drawing;
 using System.Text;
 using System.Windows.Forms;
+using ClosedXML.Excel; // Thêm using cho ClosedXML
 
 namespace QuanLyHosting
 {
@@ -121,12 +122,75 @@ namespace QuanLyHosting
 
         private void btnNhap_Click(object sender, EventArgs e)
         {
+            try
+            {
+                using (OpenFileDialog openFileDialog = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (openFileDialog.ShowDialog() == DialogResult.OK)
+                    {
+                        using (var wb = new ClosedXML.Excel.XLWorkbook(openFileDialog.FileName))
+                        {
+                            var sheet = wb.Worksheet(1); // Lấy sheet đầu tiên
+                            var rows = sheet.RangeUsed().RowsUsed().Skip(1); // Bỏ qua dòng tiêu đề
 
+                            foreach (var row in rows)
+                            {
+                                string tenLoai = row.Cell(2).Value.ToString(); // Giả sử cột 2 là Tên Loại
+
+                                // Kiểm tra nếu chưa có thì mới thêm (tránh trùng tên)
+                                if (!context.LoaiHosting.Any(x => x.TenLoai == tenLoai))
+                                {
+                                    context.LoaiHosting.Add(new LoaiHosting { TenLoai = tenLoai });
+                                }
+                            }
+                            context.SaveChanges();
+                            MessageBox.Show("Nhập dữ liệu từ Excel thành công!", "Thông báo");
+                            frmLoaiHosting_Load(sender, e); // Load lại Grid
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi khi nhập file: " + ex.Message);
+            }
         }
 
         private void btnXuat_Click(object sender, EventArgs e)
         {
+            try
+            {
+                using (SaveFileDialog saveFileDialog = new SaveFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (saveFileDialog.ShowDialog() == DialogResult.OK)
+                    {
+                        DataTable table = new DataTable();
+                        // Khai báo các cột tương ứng với bảng Loại Hosting
+                        table.Columns.Add("ID", typeof(int));
+                        table.Columns.Add("TenLoai", typeof(string));
 
+                        // Lấy dữ liệu từ database
+                        var dsLoai = context.LoaiHosting.ToList();
+                        foreach (var item in dsLoai)
+                        {
+                            table.Rows.Add(item.ID, item.TenLoai);
+                        }
+
+                        // Dùng ClosedXML để tạo file Excel
+                        using (var wb = new ClosedXML.Excel.XLWorkbook())
+                        {
+                            var sheet = wb.Worksheets.Add(table, "LoaiHosting");
+                            sheet.Columns().AdjustToContents(); // Tự căn chỉnh độ rộng cột
+                            wb.SaveAs(saveFileDialog.FileName);
+                        }
+                        MessageBox.Show("Xuất file Excel thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Lỗi: " + ex.Message);
+            }
         }
     }
 }

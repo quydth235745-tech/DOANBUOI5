@@ -167,6 +167,7 @@ namespace QuanLyHosting
                 // Không cần tính lại tổng vì ThanhTien nằm trong mỗi dòng rồi
                 BatTatChucNang();
             }
+            MessageBox.Show("Đã xóa sản phẩm khỏi hóa đơn!");
         }
 
         private void btnLuuHoaDon_Click(object sender, EventArgs e)
@@ -198,7 +199,7 @@ namespace QuanLyHosting
                 }
                 db.SaveChanges();
                 MessageBox.Show("Đã lưu hóa đơn!");
-                this.Close();
+                
             }
         }
 
@@ -214,12 +215,86 @@ namespace QuanLyHosting
 
         private void btnXuatExcel_Click(object sender, EventArgs e)
         {
+            if (hoaDonChiTiet.Count == 0)
+            {
+                MessageBox.Show("Grid đang trống, có gì đâu mà xuất ní ơi!", "Thông báo");
+                return;
+            }
 
+            using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Workbook|*.xlsx", FileName = "ChiTietDonHang.xlsx" })
+            {
+                if (sfd.ShowDialog() == DialogResult.OK)
+                {
+                    var wb = new ClosedXML.Excel.XLWorkbook();
+                    var ws = wb.Worksheets.Add("ChiTiet");
+
+                    // Tạo tiêu đề cột cho chắc chắn
+                    ws.Cell(1, 1).Value = "Dịch vụ";
+                    ws.Cell(1, 2).Value = "Số lượng";
+                    ws.Cell(1, 3).Value = "Số năm";
+                    ws.Cell(1, 4).Value = "Đơn giá";
+                    ws.Cell(1, 5).Value = "Thành tiền";
+
+                    // Đổ dữ liệu thủ công để tránh lỗi DataTable không nhận thuộc tính get-only
+                    for (int i = 0; i < hoaDonChiTiet.Count; i++)
+                    {
+                        ws.Cell(i + 2, 1).Value = hoaDonChiTiet[i].TenGoi;
+                        ws.Cell(i + 2, 2).Value = hoaDonChiTiet[i].SoLuong;
+                        ws.Cell(i + 2, 3).Value = hoaDonChiTiet[i].SoNam;
+                        ws.Cell(i + 2, 4).Value = hoaDonChiTiet[i].DonGia;
+                        ws.Cell(i + 2, 5).Value = hoaDonChiTiet[i].ThanhTien;
+                    }
+
+                    ws.Columns().AdjustToContents();
+                    wb.SaveAs(sfd.FileName);
+                    MessageBox.Show("Xuất file ngon lành rồi nhé!");
+                }
+            }
         }
 
         private void btnNhap_Click(object sender, EventArgs e)
         {
+            using (OpenFileDialog ofd = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+            {
+                if (ofd.ShowDialog() == DialogResult.OK)
+                {
+                    using (var wb = new ClosedXML.Excel.XLWorkbook(ofd.FileName))
+                    {
+                        var sheet = wb.Worksheet(1);
+                        var rows = sheet.RangeUsed().RowsUsed().Skip(1);
+                        int count = 0;
 
+                        foreach (var row in rows)
+                        {
+                            string tenTim = row.Cell(1).GetValue<string>()?.Trim();
+                            // Nếu file Excel ní xuất ra có chữ "Hosting: " ở đầu thì phải cắt nó đi để tìm trong DB
+                            string tenGoc = tenTim.Replace("Hosting: ", "").Trim();
+
+                            var hosting = context.GoiHosting.FirstOrDefault(h => h.TenGoi == tenGoc);
+
+                            if (hosting != null)
+                            {
+                                var item = new DanhSachHoaDon_ChiTiet
+                                {
+                                    GoiHostingID = hosting.ID,
+                                    TenGoi = "Hosting: " + hosting.TenGoi,
+                                    SoLuong = row.Cell(2).GetValue<int>(),
+                                    SoNam = row.Cell(3).GetValue<int>(),
+                                    // CHỖ NÀY: Kiểm tra kỹ xem trong DB ní đặt là .Gia hay .DonGia
+                                    DonGia = (decimal)hosting.DonGia
+                                };
+                                hoaDonChiTiet.Add(item);
+                                count++;
+                            }
+                        }
+                        // Ép Grid cập nhật lại từ BindingList
+                        dataGridView.DataSource = null;
+                        dataGridView.DataSource = hoaDonChiTiet;
+                        BatTatChucNang();
+                        MessageBox.Show($"Đã nạp {count} món. Nếu vẫn thấy trắng, ní kiểm tra lại cột TenGoi trong DB nha!");
+                    }
+                }
+            }
         }
     }
 }

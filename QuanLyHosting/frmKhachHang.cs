@@ -44,7 +44,8 @@ namespace QuanLyHosting
             dataGridView.AutoGenerateColumns = false;
 
             // BƯỚC 2: Lấy dữ liệu
-            var dsKH = context.KhachHang.Select(k => new {
+            var dsKH = context.KhachHang.Select(k => new
+            {
                 ID = k.ID, // Dữ liệu tên là ID
                 HoVaTen = k.HoVaTen,
                 DienThoai = k.DienThoai,
@@ -152,6 +153,89 @@ namespace QuanLyHosting
         private void btnThoat_Click_1(object sender, EventArgs e)
         {
             this.Close();
+        }
+
+        private void btnXuat_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (SaveFileDialog sfd = new SaveFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (sfd.ShowDialog() == DialogResult.OK)
+                    {
+                        DataTable table = new DataTable();
+                        // Tạo 4 cột khớp với form
+                        table.Columns.Add("ID", typeof(int));
+                        table.Columns.Add("Họ và Tên", typeof(string));
+                        table.Columns.Add("Điện thoại", typeof(string));
+                        table.Columns.Add("Email", typeof(string));
+
+                        var ds = context.KhachHang.ToList();
+                        foreach (var kh in ds)
+                        {
+                            table.Rows.Add(kh.ID, kh.HoVaTen, kh.DienThoai, kh.Email);
+                        }
+
+                        using (var wb = new ClosedXML.Excel.XLWorkbook())
+                        {
+                            wb.Worksheets.Add(table, "KhachHang").Columns().AdjustToContents();
+                            wb.SaveAs(sfd.FileName);
+                        }
+                        MessageBox.Show("Xuất danh sách khách hàng thành công!", "Thông báo");
+                    }
+                }
+            }
+            catch (Exception ex) { MessageBox.Show("Lỗi: " + ex.Message); }
+        }
+
+        private void btnNhap_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                using (OpenFileDialog ofd = new OpenFileDialog() { Filter = "Excel Workbook|*.xlsx" })
+                {
+                    if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        using (var wb = new ClosedXML.Excel.XLWorkbook(ofd.FileName))
+                        {
+                            var sheet = wb.Worksheet(1);
+                            var rows = sheet.RangeUsed().RowsUsed().Skip(1);
+                            int count = 0;
+
+                            foreach (var row in rows)
+                            {
+                                try
+                                {
+                                    if (row.Cell(2).IsEmpty()) continue; // Bỏ qua nếu tên trống
+
+                                    string hoTen = row.Cell(2).GetValue<string>()?.Trim();
+                                    string sdt = row.Cell(3).GetValue<string>()?.Trim();
+                                    string email = row.Cell(4).GetValue<string>()?.Trim();
+
+                                    // Kiểm tra trùng SĐT trước khi thêm
+                                    if (!context.KhachHang.Any(x => x.DienThoai == sdt))
+                                    {
+                                        KhachHang kh = new KhachHang
+                                        {
+                                            HoVaTen = hoTen,
+                                            DienThoai = sdt,
+                                            Email = email
+                                        };
+                                        context.KhachHang.Add(kh);
+                                        count++;
+                                    }
+                                }
+                                catch { continue; }
+                            }
+                            context.SaveChanges();
+                            MessageBox.Show($"Đã nhập thành công {count} khách hàng mới!", "Thông báo");
+                            frmKhachHang_Load(sender, e); // Load lại danh sách
+                        }
+                    }
+                }
+            }
+            catch (Exception ex) { MessageBox.Show("Lỗi hệ thống: " + ex.Message);
+            }
         }
     }
 
